@@ -1,0 +1,8 @@
+[
+  {"id": "united", "name": "Manchester United", "search": "Manchester United"},
+  {"id": "boro", "name": "Middlesbrough", "search": "Middlesbrough"},
+  {"id": "sunderland", "name": "Sunderland", "search": "Sunderland"},
+  {"id": "arsenal", "name": "Arsenal", "search": "Arsenal"},
+  {"id": "newcastle", "name": "Newcastle", "search": "Newcastle"},
+  {"id": "liverpool", "name": "Liverpool", "search": "Liverpool"}
+]
