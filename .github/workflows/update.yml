@@ -28,3 +28,19 @@ jobs:
           git add data
           git diff --cached --quiet || git commit -m "Fixtures $(date -u +%Y-%m-%dT%H:%MZ)"
           git push
+      # The same files to Redcar Rocks' web space over SFTP (the app's first address). Skipped until the four
+      # SFTP_* secrets exist. lftp mirrors data/ to SFTP_PATH: only changed files go up.
+      - name: Upload to Redcar Rocks
+        env:
+          SFTP_HOST: ${{ secrets.SFTP_HOST }}
+          SFTP_USER: ${{ secrets.SFTP_USER }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_PATH: ${{ secrets.SFTP_PATH }}
+        run: |
+          if [ -z "$SFTP_HOST" ] || [ -z "$SFTP_USER" ] || [ -z "$SFTP_PASSWORD" ] || [ -z "$SFTP_PATH" ]; then
+            echo "No SFTP secrets yet: not uploading to Redcar Rocks."; exit 0
+          fi
+          ls data/*.json >/dev/null 2>&1 || { echo "No data files yet."; exit 0; }
+          sudo apt-get install -y -qq lftp >/dev/null
+          lftp -u "$SFTP_USER,$SFTP_PASSWORD" "sftp://$SFTP_HOST" -e "set sftp:auto-confirm yes; set net:max-retries 2; mkdir -p -f $SFTP_PATH; mirror -R --only-newer --include-glob '*.json' data $SFTP_PATH; bye"
+          echo "Uploaded to Redcar Rocks."
